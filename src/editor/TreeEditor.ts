@@ -258,6 +258,7 @@ export class TreeEditor implements EditorPanel {
 			this.select({path, tag, el: head })
 		})
 		head.addEventListener('dblclick', () => {
+			if (head === this.editing?.el) return
 			this.clickTag(path, tag, head)
 		})
 		el.append(head)

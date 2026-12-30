@@ -3,6 +3,6 @@
 	"include": [
     "./src/**/*.ts",
 		"./scripts/**/*.ts",
-		"rollup.config.js"
+		"rollup.config.mjs"
 	]
 }

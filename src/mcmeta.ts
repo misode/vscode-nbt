@@ -1,7 +1,6 @@
 import envPaths from 'env-paths'
 import path from 'path'
-import { Readable, Writable } from 'stream'
-import tar from 'tar'
+import { entries } from 'tar'
 import type { Logger } from './common/types'
 import type { Job } from './Downloader'
 import { Downloader } from './Downloader'
@@ -107,30 +106,12 @@ interface TarEntry {
 	data: string,
 }
 
-function readTarGz(buffer: Buffer, filter: (path: string) => boolean = (() => true)) {
-	const entries: TarEntry[] = []
-	return new Promise<TarEntry[]>((res, rej) => {
-		Readable.from(buffer)
-			.on('error', err => rej(err))
-			.pipe(new tar.Parse())
-			.on('entry', entry => {
-				if (filter(entry.path)) {
-					let data = ''
-					entry.pipe(new Writable({
-						write(chunk, _, next) {
-							data += chunk.toString()
-							next()
-						},
-						final() {
-							entries.push({ path: entry.path, data })
-						},
-					}))
-				} else {
-					entry.resume()
-				}
-			})
-			.on('end', () => {
-				res(entries)
-			})
-	})
+async function readTarGz(buffer: Buffer, filter: (path: string) => boolean = (() => true)) {
+	const result: TarEntry[] = []
+	for await (const entry of entries(buffer)) {
+		if (filter(entry.path)) {
+			result.push({ path: entry.path, data: await entry.text() })
+		}
+	}
+	return result
 }

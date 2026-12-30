@@ -1,12 +1,12 @@
 .vscode/**
 .vscode-test/**
 node_modules/**
-!node_modules/vscode-codicons/dist/**
+!node_modules/@vscode/codicons/dist/**
 src/**
 .gitignore
 **/tsconfig.json
 **/tsconfig.eslint.json
-**/rollup.config.js
-**/.eslintrc.json
+**/rollup.config.mjs
+**/eslint.config.mjs
 **/*.map
 **/*.ts

@@ -2,14 +2,14 @@
 	"compilerOptions": {
 		"target": "es2017",
 		"module": "ESNext",
-		"moduleResolution": "node",
-		"esModuleInterop": true,
+		"moduleResolution": "bundler",
 		"lib": ["dom", "es2019"],
 		"outDir": "out",
 		"sourceMap": true,
 		"rootDir": "src",
 		"strict": false,
-		"strictNullChecks": true
+		"strictNullChecks": true,
+		"skipLibCheck": true
 	},
 	"ts-node": {
     "compilerOptions": {

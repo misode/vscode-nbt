@@ -59,8 +59,6 @@ export class NbtEditorProvider implements vscode.CustomEditorProvider<NbtDocumen
 	): Promise<void> {
 		this.webviews.add(document.uri, webviewPanel)
 
-		const assets = await getAssets(document.dataVersion, this.logger)
-
 		webviewPanel.webview.options = {
 			enableScripts: true,
 			localResourceRoots: [
@@ -68,7 +66,16 @@ export class NbtEditorProvider implements vscode.CustomEditorProvider<NbtDocumen
 				vscode.Uri.file(this._context.extensionPath),
 			],
 		}
-		webviewPanel.webview.html = this.getHtmlForWebview(webviewPanel.webview, assets.version, document.isStructure, document.documentData instanceof NbtRegion)
+
+		const isRegion = document.documentData instanceof NbtRegion
+		let assetVersion: string | undefined
+
+		if (document.isStructure || isRegion) {
+			const assets = await getAssets(document.dataVersion, this.logger)
+			assetVersion = assets.version
+		}
+
+		webviewPanel.webview.html = this.getHtmlForWebview(webviewPanel.webview, assetVersion, isRegion)
 
 		webviewPanel.webview.onDidReceiveMessage(e => this.onMessage(e, document, webviewPanel))
 	}
@@ -103,7 +110,8 @@ export class NbtEditorProvider implements vscode.CustomEditorProvider<NbtDocumen
 		return text
 	}
 
-	private getHtmlForWebview(webview: vscode.Webview, version: string, isStructure: boolean, isRegion: boolean): string {
+	private getHtmlForWebview(webview: vscode.Webview, assetVersion: string | undefined, isRegion: boolean): string {
+		const nonce = this.getNonce()
 		const uri = (...folders: string[]) => webview.asWebviewUri(vscode.Uri.file(
 			path.join(this._context.extensionPath, ...folders),
 		))
@@ -112,16 +120,14 @@ export class NbtEditorProvider implements vscode.CustomEditorProvider<NbtDocumen
 		const codiconsUri = uri('node_modules', '@vscode', 'codicons', 'dist', 'codicon.css')
 
 		const mcmetaUri = (id: string) => webview.asWebviewUri(vscode.Uri.file(
-			path.join(mcmetaRoot, `${version}-${id}`),
+			path.join(mcmetaRoot, `${assetVersion}-${id}`),
 		))
-
-		// const blocksUrl = mcmetaUri('blocks')
-		const assetsUrl = mcmetaUri('assets')
-		const uvmappingUrl = mcmetaUri('uvmapping')
-		const blocksUrl = mcmetaUri('blocks')
-		const atlasUrl = mcmetaUri('atlas')
-
-		const nonce = this.getNonce()
+		const assets = assetVersion !== undefined ? `
+			<img class="texture-atlas" nonce="${nonce}" src="${mcmetaUri('atlas')}" alt="">
+			<script nonce="${nonce}" src="${mcmetaUri('assets')}"></script>
+			<script nonce="${nonce}" src="${mcmetaUri('uvmapping')}"></script>
+			<script nonce="${nonce}" src="${mcmetaUri('blocks')}"></script>
+		` : ''
 
 		return `
 			<!DOCTYPE html>
@@ -185,14 +191,7 @@ export class NbtEditorProvider implements vscode.CustomEditorProvider<NbtDocumen
 					</div>
 					<div class="nbt-editor"></div>
 					<div class="file-info"></div>
-							
-					${isStructure || isRegion ? `
-						<img class="texture-atlas" nonce="${nonce}" src="${atlasUrl}" alt="">
-						<script nonce="${nonce}" src="${assetsUrl}"></script>
-						<script nonce="${nonce}" src="${uvmappingUrl}"></script>
-						<script nonce="${nonce}" src="${blocksUrl}"></script>
-					` : ''}
-
+					${assets}
 					<script nonce="${nonce}" src="${scriptUri}"></script>
 				</body>
 			</html>`

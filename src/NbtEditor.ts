@@ -33,7 +33,7 @@ export class NbtEditorProvider implements vscode.CustomEditorProvider<NbtDocumen
 	async openCustomDocument(
 		uri: vscode.Uri,
 		openContext: vscode.CustomDocumentOpenContext,
-		_token: vscode.CancellationToken
+		_token: vscode.CancellationToken,
 	): Promise<NbtDocument> {
 		const document: NbtDocument = await NbtDocument.create(uri, openContext.backupId, this.logger)
 
@@ -55,7 +55,7 @@ export class NbtEditorProvider implements vscode.CustomEditorProvider<NbtDocumen
 	async resolveCustomEditor(
 		document: NbtDocument,
 		webviewPanel: vscode.WebviewPanel,
-		_token: vscode.CancellationToken
+		_token: vscode.CancellationToken,
 	): Promise<void> {
 		this.webviews.add(document.uri, webviewPanel)
 
@@ -113,14 +113,14 @@ export class NbtEditorProvider implements vscode.CustomEditorProvider<NbtDocumen
 	private getHtmlForWebview(webview: vscode.Webview, assetVersion: string | undefined, isRegion: boolean): string {
 		const nonce = this.getNonce()
 		const uri = (...folders: string[]) => webview.asWebviewUri(vscode.Uri.file(
-			path.join(this._context.extensionPath, ...folders)
+			path.join(this._context.extensionPath, ...folders),
 		))
 		const scriptUri = uri('out', 'editor.js')
 		const styleUri = uri('res', 'editor.css')
-		const codiconsUri = uri('node_modules', 'vscode-codicons', 'dist', 'codicon.css')
+		const codiconsUri = uri('node_modules', '@vscode', 'codicons', 'dist', 'codicon.css')
 
 		const mcmetaUri = (id: string) => webview.asWebviewUri(vscode.Uri.file(
-			path.join(mcmetaRoot, `${assetVersion}-${id}`)
+			path.join(mcmetaRoot, `${assetVersion}-${id}`),
 		))
 		const assets = assetVersion !== undefined ? `
 			<img class="texture-atlas" nonce="${nonce}" src="${mcmetaUri('atlas')}" alt="">

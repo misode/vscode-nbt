@@ -98,6 +98,8 @@ export class NbtDocument extends Disposable implements vscode.CustomDocument {
 			// should be 1.12 but mcmeta doesn't have that, so using 1.14
 			// TODO: handle {Materials:"Pocket"} differently
 			return 1952
+		} else if (this.uri.fsPath.endsWith('.litematic')) {
+			return file.root.getNumber('MinecraftDataVersion')
 		} else {
 			return file.root.getNumber('DataVersion') ?? 0
 		}
